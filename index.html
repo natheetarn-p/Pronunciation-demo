@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronunciation Assessment — Demo Suite</title>
+<style>
+  :root {
+    --ink: #14171f; --ink-soft: #5a6072; --line: #e4e7ee; --paper: #fff; --bg: #f4f6fb;
+    --good: #14a06a; --good-bg: #e3f6ee; --warn: #d99211; --warn-bg: #fdf5e0;
+    --bad: #e0493d; --bad-bg: #fde9e6; --accent: #3a5bd9; --accent-bg: #eaeefc;
+    --kid-purple: #6c4ed9; --kid-purple-bg: #efeafe; --kid-yellow: #f5b324;
+    --shadow: 0 1px 2px rgba(20,25,40,.04), 0 12px 44px rgba(20,25,40,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+
+  /* top nav */
+  .topnav {
+    position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,.85);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 60px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; letter-spacing: -.01em; }
+  .brand-dot { width: 22px; height: 22px; border-radius: 7px; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    border: none; background: none; cursor: pointer; font-size: 13.5px; font-weight: 600;
+    color: var(--ink-soft); padding: 8px 14px; border-radius: 9px; transition: all .15s;
+    font-family: inherit;
+  }
+  .nav-tab:hover { background: var(--bg); color: var(--ink); }
+  .nav-tab.active { background: var(--accent); color: #fff; }
+  @media(max-width:680px){
+    .topnav { flex-direction: column; height: auto; padding: 10px; gap: 8px; }
+    .nav-tabs { flex-wrap: wrap; justify-content: center; }
+    .nav-tab { padding: 7px 11px; font-size: 12.5px; }
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 40px 20px 80px; }
+  .wrap-narrow { max-width: 760px; }
+
+  header { text-align: center; margin-bottom: 30px; }
+  .eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); background: var(--accent-bg); padding: 6px 15px; border-radius: 100px; margin-bottom: 16px; }
+  .eyebrow.purple { color: var(--kid-purple); background: var(--kid-purple-bg); }
+  h1 { font-size: 32px; font-weight: 800; letter-spacing: -.025em; margin-bottom: 8px; }
+  .sub { font-size: 16px; color: var(--ink-soft); max-width: 600px; margin: 0 auto; }
+
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 26px; box-shadow: var(--shadow); }
+
+  section { margin-bottom: 30px; }
+  .section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .section-num { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  .section-title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .section-sub { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 16px 42px; }
+
+  /* ===== PAGE 1: WHY WE BUILD ===== */
+  .plain-box { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px; margin-bottom: 32px; box-shadow: var(--shadow); }
+  .plain-title { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 22px; }
+  .plain-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media(max-width:760px){ .plain-cols { grid-template-columns: 1fr; } }
+  .plain-col { text-align: center; padding: 20px 16px; border-radius: 14px; background: var(--bg); }
+  .plain-col.highlight { background: var(--good-bg); }
+  .plain-icon { width: 52px; height: 52px; border-radius: 14px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .plain-icon.teach { background: #e7ecfd; } .plain-icon.ai { background: #fde9e6; } .plain-icon.us { background: #d3f0e2; }
+  .plain-col h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .plain-col p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .plain-col em { color: var(--ink); font-style: normal; font-weight: 600; }
+
+  .audio-hero { background: linear-gradient(135deg, #1d2230 0%, #2a3145 100%); border-radius: 20px; padding: 26px 28px; margin-bottom: 14px; box-shadow: var(--shadow); color: #fff; }
+  .audio-hero-top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .play-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; background: #fff; border: none; cursor: pointer; transition: transform .1s; }
+  .play-btn:active { transform: scale(.94); }
+  .play-btn svg { width: 22px; height: 22px; fill: #1d2230; margin-left: 3px; }
+  .audio-meta-text { font-size: 17px; font-weight: 700; }
+  .audio-meta-sub { font-size: 12.5px; color: #aeb6c9; margin-top: 2px; }
+  .waveform { position: relative; height: 90px; margin-top: 6px; }
+  .wave-svg { width: 100%; height: 70px; display: block; }
+  .wave-labels { display: flex; position: relative; height: 18px; margin-top: 2px; }
+  .wave-label { position: absolute; font-size: 10px; font-weight: 600; color: #8b94aa; text-transform: uppercase; letter-spacing: .04em; transform: translateX(-50%); }
+  .wave-label.err { color: #ff8b80; }
+  .wave-err-bracket { position: absolute; bottom: 20px; height: 70px; border: 1.5px solid #ff6b5e; border-radius: 6px; background: rgba(255,107,94,.12); }
+  .wave-err-tag { position: absolute; top: -8px; font-size: 9.5px; font-weight: 700; color: #ff6b5e; background: #1d2230; padding: 1px 6px; transform: translateX(-50%); }
+
+  .diverge { display: grid; grid-template-columns: auto 1fr; gap: 0; align-items: center; }
+  .diverge-source { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-right: 8px; }
+  .diverge-chip { background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; padding: 10px 14px; border-radius: 10px; text-align: center; white-space: nowrap; }
+  .diverge-chip small { display: block; font-size: 10px; color: #aeb6c9; font-weight: 500; margin-top: 2px; }
+  .diverge-branches { display: flex; flex-direction: column; gap: 10px; }
+  .branch { display: flex; align-items: center; gap: 12px; }
+  .branch-line { width: 44px; height: 2px; background: var(--bad); position: relative; flex-shrink: 0; }
+  .branch-line::after { content: ""; position: absolute; right: 0; top: -3px; border-left: 6px solid var(--bad); border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+  .branch-out { flex: 1; background: var(--bad-bg); border: 1px solid #f3c9c5; border-radius: 10px; padding: 11px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .branch-config { font-size: 10.5px; font-weight: 700; color: var(--bad); text-transform: uppercase; letter-spacing: .04em; }
+  .branch-text { font-size: 14px; font-weight: 600; font-style: italic; }
+  .instability-note { margin-top: 18px; padding: 14px 18px; background: var(--ink); color: #fff; border-radius: 12px; font-size: 13.5px; line-height: 1.6; }
+  .instability-note strong { color: #ffd0cb; }
+
+  .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:760px){ .vs-grid { grid-template-columns: 1fr; } }
+  .vs-card { border-radius: 14px; padding: 20px; border: 1px solid var(--line); }
+  .vs-card.poor { background: var(--bad-bg); border-color: #f3c9c5; } .vs-card.rich { background: var(--good-bg); border-color: #b8e6cf; }
+  .vs-label { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 12px; }
+  .vs-card.poor .vs-label { color: var(--bad); } .vs-card.rich .vs-label { color: var(--good); }
+  .vs-flat { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 600; padding: 24px 12px; text-align: center; color: var(--ink-soft); }
+  .vs-info { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 8px; }
+  .vs-mini-bars { display: flex; flex-direction: column; gap: 5px; }
+  .vs-mini { display: flex; align-items: center; gap: 8px; }
+  .vs-mini-label { font-size: 11px; font-weight: 600; width: 38px; }
+  .vs-mini-track { flex: 1; height: 8px; background: rgba(0,0,0,.07); border-radius: 100px; overflow: hidden; }
+  .vs-mini-fill { height: 100%; border-radius: 100px; }
+
+  .legend { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .leg-item { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .leg-dot.good { background: var(--good); } .leg-dot.warn { background: var(--warn); } .leg-dot.bad { background: var(--bad); }
+
+  .words { display: flex; flex-direction: column; gap: 14px; }
+  .word-title { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 7px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+  .phones { display: flex; flex-direction: column; gap: 5px; }
+  .phone { display: grid; grid-template-columns: 76px 1fr 40px 86px; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; }
+  .phone.correct { background: var(--good-bg); } .phone.error { background: var(--bad-bg); } .phone.uncertain { background: var(--warn-bg); }
+  .phone-label { font-size: 13px; font-weight: 600; }
+  .phone-bar { height: 8px; background: rgba(0,0,0,.07); border-radius: 100px; overflow: hidden; }
+  .phone-bar-fill { height: 100%; border-radius: 100px; transition: width .9s cubic-bezier(.2,.8,.2,1); width: 0%; }
+  .phone-score { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 100px; text-align: center; white-space: nowrap; }
+  .verdict.correct { background: var(--good); color: #fff; } .verdict.error { background: var(--bad); color: #fff; } .verdict.uncertain { background: var(--warn); color: #fff; }
+
+  .human-agree { margin-top: 18px; padding: 14px 18px; background: var(--good-bg); border: 1px solid #b8e6cf; border-radius: 12px; font-size: 13px; color: #14573a; line-height: 1.6; display: flex; gap: 12px; align-items: flex-start; }
+  .human-agree .ha-icon { font-size: 20px; flex-shrink: 0; }
+  .human-agree strong { color: #0d3d28; }
+  .train-note { margin-top: 12px; padding: 13px 18px; background: var(--warn-bg); border: 1px solid #f0d060; border-radius: 12px; font-size: 12.5px; color: #7a5800; line-height: 1.6; display: flex; gap: 12px; align-items: flex-start; }
+  .train-note .tn-icon { font-size: 18px; flex-shrink: 0; }
+  .train-note strong { color: #5a3f00; }
+
+  .cost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media(max-width:760px){ .cost-grid { grid-template-columns: 1fr; } }
+  .cost-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
+  .cost-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px; }
+  .cost-icon.once { background: var(--accent-bg); } .cost-icon.ongoing { background: var(--good-bg); }
+  .cost-head { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 14px; }
+  .cost-head.once { color: var(--accent); } .cost-head.ongoing { color: var(--good); }
+  .cost-list { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+  .cost-list li { font-size: 13.5px; color: var(--ink-soft); padding-left: 20px; position: relative; line-height: 1.5; }
+  .cost-list li::before { content: "→"; position: absolute; left: 0; color: var(--ink-soft); font-weight: 700; }
+  .cost-list li strong { color: var(--ink); }
+
+  footer { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin-top: 12px; }
+
+  /* ===== PAGE: WHAT WE NEED (build) ===== */
+  .phase-track { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+  .phase { display: grid; grid-template-columns: 60px 1fr; gap: 18px; align-items: stretch; }
+  .phase-marker { display: flex; flex-direction: column; align-items: center; }
+  .phase-dot { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; color: #fff; font-weight: 800; }
+  .phase-dot.p1 { background: var(--accent); } .phase-dot.p2 { background: var(--good); } .phase-dot.p3 { background: var(--kid-purple); }
+  .phase-line { width: 2px; flex: 1; background: var(--line); margin-top: 6px; }
+  .phase-body { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .phase-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .phase-tag.p1 { color: var(--accent); } .phase-tag.p2 { color: var(--good); } .phase-tag.p3 { color: var(--kid-purple); }
+  .phase-title2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .phase-body p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+  .phase-body .pill { display: inline-block; font-size: 11.5px; font-weight: 600; background: var(--bg); color: var(--ink-soft); padding: 3px 9px; border-radius: 100px; margin: 6px 5px 0 0; }
+
+  .need-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 8px; }
+  @media(max-width:760px){ .need-grid { grid-template-columns: 1fr; } }
+  .need-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+  .need-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 23px; margin-bottom: 12px; background: var(--accent-bg); }
+  .need-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .need-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+  .need-card .sub-point { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; padding-left: 16px; position: relative; line-height: 1.5; }
+  .need-card .sub-point::before { content: "→"; position: absolute; left: 0; color: var(--ink-soft); }
+  .need-card .sub-point strong { color: var(--ink); }
+
+  /* ===== PAGE: USE CASES ===== */
+  .uc-hero { background: var(--good-bg); border: 1px solid #b8e6cf; border-radius: 16px; padding: 22px 24px; margin-bottom: 24px; display: flex; gap: 16px; align-items: center; }
+  .uc-hero-icon { font-size: 34px; flex-shrink: 0; }
+  .uc-hero h3 { font-size: 16px; font-weight: 700; color: #0d3d28; margin-bottom: 4px; }
+  .uc-hero p { font-size: 13.5px; color: #14573a; line-height: 1.5; }
+  .uc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+  @media(max-width:760px){ .uc-grid { grid-template-columns: 1fr; } }
+  .uc-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+  .uc-icon { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; background: var(--accent-bg); }
+  .uc-card h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+  .uc-card p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+  .api-strip { background: #1d2230; border-radius: 14px; padding: 20px 24px; margin: 24px 0 8px; color: #fff; }
+  .api-strip h4 { font-size: 13px; font-weight: 700; color: #aeb6c9; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+  .api-flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .api-node { background: #2a3145; border-radius: 9px; padding: 9px 13px; font-size: 12.5px; font-weight: 600; }
+  .api-node.out { background: var(--good); }
+  .api-arrow { color: #6b7488; font-size: 16px; }
+  .section-intro { text-align: center; max-width: 640px; margin: 0 auto 26px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ===== PAGE: WHY (non-technical, competitive gap) ===== */
+  .gap-hero { text-align: center; margin-bottom: 34px; }
+  .gap-statement { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; max-width: 720px; margin: 0 auto; }
+  .gap-statement .hl { background: linear-gradient(180deg, transparent 60%, #ffe8a3 60%); padding: 0 3px; }
+
+  .gap-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 30px; }
+  @media(max-width:760px){ .gap-row { grid-template-columns: 1fr; } }
+  .gap-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
+  .gap-card .num { font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--accent); margin-bottom: 6px; }
+  .gap-card h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 7px; }
+  .gap-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+
+  /* the gap visual: what exists vs what's missing */
+  .landscape { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: var(--shadow); margin-bottom: 28px; }
+  .landscape h3 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+  .landscape-sub { font-size: 13px; color: var(--ink-soft); text-align: center; margin-bottom: 22px; }
+  .ls-rows { display: flex; flex-direction: column; gap: 10px; }
+  .ls-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 13px 16px; border-radius: 11px; background: var(--bg); }
+  .ls-row.gap { background: var(--good-bg); border: 1px solid #b8e6cf; }
+  .ls-what { font-size: 13.5px; font-weight: 600; }
+  .ls-what small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-soft); margin-top: 2px; }
+  .ls-status { font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 100px; white-space: nowrap; }
+  .ls-status.has { background: #e3e7ef; color: #6b7488; }
+  .ls-status.no { background: var(--bad-bg); color: var(--bad); }
+  .ls-status.us { background: var(--good); color: #fff; }
+
+  .why-close { background: #1d2230; border-radius: 18px; padding: 30px 32px; text-align: center; color: #fff; }
+  .why-close h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; letter-spacing: -.01em; }
+  .why-close p { font-size: 14.5px; color: #c4cbdb; line-height: 1.6; max-width: 620px; margin: 0 auto; }
+  .why-close .em { color: #fff; font-weight: 600; }
+  .why-link { display: inline-block; margin-top: 18px; font-size: 13px; font-weight: 600; color: #8fa6ff; cursor: pointer; background: none; border: none; font-family: inherit; }
+  .why-link:hover { text-decoration: underline; }
+
+  /* ===== PAGE 2: EXPERIENCE (practice loop) ===== */
+  .phones-row { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
+  .step { display: flex; flex-direction: column; align-items: center; }
+  .step-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+  .step-num2 { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--kid-purple); color: #fff; font-size: 11px; font-weight: 700; margin-right: 6px; }
+  .phoneframe { width: 250px; background: var(--paper); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; border: 6px solid #1a1d24; }
+  .phone-screen { padding: 20px 18px 24px; min-height: 430px; display: flex; flex-direction: column; }
+  .app-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .app-streak { font-size: 11px; font-weight: 700; color: var(--kid-yellow); }
+  .app-title2 { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .prompt-word { text-align: center; font-size: 36px; font-weight: 800; letter-spacing: -.02em; margin: 8px 0 4px; }
+  .prompt-hint { text-align: center; font-size: 12px; color: var(--ink-soft); margin-bottom: 18px; }
+  .big-btn { margin: 0 auto 14px; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; }
+  .big-btn.listen { background: var(--kid-purple); box-shadow: 0 6px 20px rgba(108,78,217,.35); }
+  .big-btn.record { background: var(--bad); box-shadow: 0 6px 20px rgba(224,73,61,.35); }
+  .big-btn svg { width: 34px; height: 34px; fill: #fff; }
+  .big-btn-label { text-align: center; font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .big-btn-sub { text-align: center; font-size: 11px; color: var(--ink-soft); }
+  .sound-row { display: flex; gap: 6px; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
+  .chip { padding: 7px 11px; border-radius: 11px; font-size: 13px; font-weight: 700; background: var(--good-bg); color: var(--good); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip .tick { font-size: 10px; display: block; text-align: center; margin-top: 2px; }
+  .result-emoji { text-align: center; font-size: 44px; margin: 4px 0 8px; }
+  .result-headline { text-align: center; font-size: 18px; font-weight: 800; margin-bottom: 3px; color: var(--kid-purple); }
+  .result-sub { text-align: center; font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; }
+  .fix-card { background: var(--bad-bg); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .fix-sound { text-align: center; font-size: 24px; font-weight: 800; color: var(--bad); margin-bottom: 3px; }
+  .fix-word { text-align: center; font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
+  .fix-tip { background: #fff; border-radius: 9px; padding: 9px 11px; font-size: 11.5px; color: var(--ink); line-height: 1.5; text-align: center; }
+  .fix-tip strong { color: var(--bad); }
+  .cta { margin-top: auto; background: var(--kid-purple); color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+  .cta.ghost { background: var(--kid-purple-bg); color: var(--kid-purple); margin-top: 8px; }
+  .flow-arrow { align-self: center; font-size: 26px; color: #c2c8d6; margin-top: 190px; }
+  @media(max-width:880px){ .flow-arrow { display: none; } }
+  .explain { margin-top: 36px; }
+  .loop-steps { display: flex; gap: 16px; flex-wrap: wrap; }
+  .loop-step { flex: 1; min-width: 170px; }
+  .loop-step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--kid-purple-bg); color: var(--kid-purple); font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .loop-step h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+  .loop-step p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ===== PAGE 3: LIVE ===== */
+  .prompt-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); text-align: center; margin-bottom: 10px; }
+  .prompt-sentence { font-size: 30px; font-weight: 800; letter-spacing: -.02em; text-align: center; margin-bottom: 18px; }
+  .prompt-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 4px; }
+  .btn { border: none; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; padding: 11px 18px; transition: opacity .15s, transform .08s; font-family: inherit; }
+  .btn:active { transform: scale(.97); }
+  .btn-ghost { background: var(--bg); color: var(--ink-soft); } .btn-ghost:hover { background: #e9edf5; }
+  .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { opacity: .9; }
+  .mic-zone { text-align: center; padding: 10px 0 4px; }
+  .mic-btn { width: 96px; height: 96px; border-radius: 50%; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .1s, box-shadow .2s; }
+  .mic-btn svg { width: 40px; height: 40px; fill: #fff; }
+  .mic-btn.idle { background: var(--accent); box-shadow: 0 8px 24px rgba(58,91,217,.35); }
+  .mic-btn.recording { background: var(--bad); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(224,73,61,.45);} 70% { box-shadow: 0 0 0 22px rgba(224,73,61,0);} 100% { box-shadow: 0 0 0 0 rgba(224,73,61,0);} }
+  .mic-label { font-size: 14px; font-weight: 600; margin-top: 12px; } .mic-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .loading { text-align: center; padding: 30px; display: none; }
+  .spinner { width: 36px; height: 36px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; color: var(--ink-soft); }
+  .results { display: none; }
+  .results.show { display: block; }
+  .res-section-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
+  .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+  @media(max-width:620px){ .compare-row { grid-template-columns: 1fr; } }
+  .compare-box { border-radius: 12px; padding: 14px 16px; }
+  .compare-box.whisper { background: var(--bad-bg); border: 1px solid #f3c9c5; } .compare-box.ours { background: var(--good-bg); border: 1px solid #b8e6cf; }
+  .compare-title { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+  .compare-box.whisper .compare-title { color: var(--bad); } .compare-box.ours .compare-title { color: var(--good); }
+  .compare-val { font-size: 14px; font-weight: 600; word-break: break-word; } .compare-val.mono { font-family: ui-monospace, monospace; font-size: 13px; }
+  .compare-note { font-size: 11.5px; color: var(--ink-soft); margin-top: 5px; }
+  .overall { text-align: center; margin-bottom: 22px; }
+  .overall-num { font-size: 46px; font-weight: 800; letter-spacing: -.03em; } .overall-max { font-size: 18px; color: var(--ink-soft); font-weight: 600; } .overall-label { font-size: 12.5px; color: var(--ink-soft); }
+  .retry-row { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+  .err-msg { background: var(--warn-bg); color: #7a5800; border: 1px solid #f0d060; border-radius: 12px; padding: 16px 18px; font-size: 14px; text-align: center; font-weight: 500; }
+  .err-msg .err-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+  .hint { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 14px; }
+
+  /* playback + waveform */
+  .playback { display: flex; align-items: center; gap: 14px; background: var(--bg); border-radius: 12px; padding: 12px 16px; margin-bottom: 22px; }
+  .pb-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--accent); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform .08s; }
+  .pb-btn:active { transform: scale(.94); }
+  .pb-btn svg { width: 18px; height: 18px; fill: #fff; margin-left: 1px; }
+  .pb-wave-wrap { position: relative; flex: 1; height: 44px; }
+  .pb-canvas { width: 100%; height: 44px; display: block; }
+  .pb-progress { position: absolute; top: 0; left: 0; height: 44px; width: 0%; background: rgba(58,91,217,.12); border-right: 2px solid var(--accent); pointer-events: none; }
+  .pb-label { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); flex-shrink: 0; }
+
+  /* A/B difference-detector live demo */
+  .ab-intro { margin-bottom: 18px; }
+  .ab-step-badge { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-bg); padding: 4px 11px; border-radius: 100px; margin-bottom: 10px; }
+  .ab-intro p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; }
+  .ab-intro strong { color: var(--ink); }
+  .ab-targets { text-align: center; font-size: 13px; color: var(--ink-soft); margin-bottom: 18px; }
+  .ab-targets b { color: var(--bad); }
+  .ab-record-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:560px){ .ab-record-row { grid-template-columns: 1fr; } }
+  .ab-slot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 14px; border-radius: 14px; background: var(--bg); }
+  .ab-slot-label { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .ab-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .ab-dot.good { background: var(--good); } .ab-dot.bad { background: var(--bad); }
+  .ab-mic { width: 70px; height: 70px; }
+  .ab-mic svg { width: 28px; height: 28px; }
+  .ab-mic.alt.idle { background: var(--bad); box-shadow: 0 6px 18px rgba(224,73,61,.3); }
+  .ab-mic-label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .ab-mic.done { background: var(--good) !important; }
+  .ab-mic.alt.done { background: var(--good) !important; }
+
+  /* A/B results */
+  .ab-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px; }
+  @media(max-width:560px){ .ab-compare { grid-template-columns: 1fr; } }
+  .ab-col { border-radius: 14px; padding: 16px; border: 1px solid var(--line); }
+  .ab-col.a { background: var(--good-bg); border-color: #b8e6cf; }
+  .ab-col.b { background: var(--bad-bg); border-color: #f3c9c5; }
+  .ab-col-title { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 12px; }
+  .ab-col.a .ab-col-title { color: var(--good); } .ab-col.b .ab-col-title { color: var(--bad); }
+  .ab-phones { display: flex; flex-direction: column; gap: 5px; }
+  .ab-ph { display: grid; grid-template-columns: 56px 1fr 34px; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,.6); }
+  .ab-ph.target { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ab-ph-label { font-size: 12px; font-weight: 600; }
+  .ab-ph-bar { height: 7px; background: rgba(0,0,0,.08); border-radius: 100px; overflow: hidden; }
+  .ab-ph-fill { height: 100%; border-radius: 100px; transition: width .7s cubic-bezier(.2,.8,.2,1); width: 0%; }
+  .ab-ph-score { font-size: 11.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .ab-verdict { margin-top: 14px; padding: 16px 18px; border-radius: 12px; font-size: 14px; line-height: 1.6; text-align: center; }
+  .ab-verdict.hit { background: var(--good-bg); border: 1px solid #b8e6cf; color: #14573a; }
+  .ab-verdict.miss { background: var(--warn-bg); border: 1px solid #f0d060; color: #7a5800; }
+  .ab-verdict strong { font-weight: 700; }
+  .ab-verdict .big { font-size: 22px; font-weight: 800; display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="topnav">
+  <div class="brand"><span class="brand-dot">🔊</span> Pronunciation Engine</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('live', this)">1 · Live Demo</button>
+    <button class="nav-tab" onclick="showPage('why', this)">2 · Why Build</button>
+    <button class="nav-tab" onclick="showPage('build', this)">3 · What We Need</button>
+    <button class="nav-tab" onclick="showPage('usecases', this)">4 · Use Cases</button>
+    <button class="nav-tab" onclick="showPage('appendix', this)" style="opacity:.7">Appendix</button>
+  </div>
+</div>
+
+<!-- ============ PAGE: WHY (non-technical) ============ -->
+<div class="page" id="page-why">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Why We Build</span>
+      <h1>A wide-open gap, hiding in plain sight</h1>
+      <p class="sub">Pronunciation is the hardest part of speaking a new language — and the part no widely-available tool actually helps with.</p>
+    </header>
+
+    <div class="gap-hero">
+      <div class="gap-statement">
+        Everyone can transcribe speech. <span class="hl">Almost no one can tell a learner <em>how well</em> they said it</span> — sound by sound, the way a teacher would.
+      </div>
+    </div>
+
+    <div class="landscape">
+      <h3>Why the gap exists</h3>
+      <div class="landscape-sub">The free tools everyone reaches for were built for a different job — and the tools that do this well are locked away.</div>
+      <div class="ls-rows">
+        <div class="ls-row">
+          <div class="ls-what">Speech-to-text (Whisper, voice assistants)<small>Turns talking into written words</small></div>
+          <div class="ls-status has">Solved — but wrong job</div>
+        </div>
+        <div class="ls-row">
+          <div class="ls-what">Translation apps<small>Turns one language into another</small></div>
+          <div class="ls-status has">Solved — but wrong job</div>
+        </div>
+        <div class="ls-row">
+          <div class="ls-what">Most language-learning apps<small>Quizzes, vocabulary, multiple choice</small></div>
+          <div class="ls-status no">Avoids speaking entirely</div>
+        </div>
+        <div class="ls-row">
+          <div class="ls-what">Existing pronunciation-assessment services<small>A few specialist providers do this well</small></div>
+          <div class="ls-status no">Expensive · closed · per-use fees</div>
+        </div>
+        <div class="ls-row gap">
+          <div class="ls-what">An owned engine we control — and put into schools<small>Per-sound feedback, built for our learners, delivered through Aksorn</small></div>
+          <div class="ls-status us">The opening → us</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why-close">
+      <h3>The capability exists — but not as something we own, and not in our classrooms.</h3>
+      <p>A handful of specialist services can score pronunciation, but they're costly, closed, and not built for our learners. The opportunity is to <span class="em">own this engine ourselves</span> — no per-use fees to a third party — and <span class="em">put it directly into schools through Aksorn</span>, trained on the speech of the students we actually serve.</p>
+      <button class="why-link" onclick="showPage('appendix', document.querySelectorAll('.nav-tab')[4])">See the technical proof →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ PAGE: APPENDIX (technical detail, was Why Build) ============ -->
+<div class="page" id="page-appendix">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Appendix · Technical detail</span>
+      <h1>One recording. Three systems. One clear answer.</h1>
+      <p class="sub">The evidence behind the case — the same child, the same sentence, run through the world's most popular speech AI and through our approach.</p>
+    </header>
+
+    <div class="plain-box">
+      <div class="plain-title">The problem, in plain terms</div>
+      <div class="plain-cols">
+        <div class="plain-col"><div class="plain-icon teach">🧑‍🏫</div><h4>What a teacher does</h4><p>Hears <em>exactly which sound</em> a child got wrong and how to fix it — but can only listen to one child at a time.</p></div>
+        <div class="plain-col"><div class="plain-icon ai">🎙️</div><h4>What today's AI does</h4><p>Turns speech into <em>text</em>. It guesses the likely sentence and quietly "fixes" or invents words instead of flagging mistakes.</p></div>
+        <div class="plain-col highlight"><div class="plain-icon us">✅</div><h4>What we're building</h4><p>Listens like a teacher — scoring <em>each individual sound</em>, so every learner gets instant, specific feedback at once.</p></div>
+      </div>
+    </div>
+
+    <div class="audio-hero">
+      <div class="audio-hero-top">
+        <button class="play-btn" onclick="var a=document.getElementById('src-audio'); if(a) a.play();"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <div><div class="audio-meta-text">"Mary this is garden beach"</div><div class="audio-meta-sub">Child learner · scored 8/10 by human experts — with one sound clearly off</div></div>
+      </div>
+      <div class="waveform"><svg class="wave-svg" id="wave" viewBox="0 0 1000 70" preserveAspectRatio="none"></svg><div class="wave-labels" id="wave-labels"></div></div>
+    </div>
+    <audio id="src-audio" src="demo_beach.wav"></audio>
+
+    <section>
+      <div class="section-head"><span class="section-num">1</span><span class="section-title">Off-the-shelf: unreliable, not just wrong</span></div>
+      <div class="section-sub">Same audio fed into the most popular speech AI three standard ways — three different, unrelated sentences come out.</div>
+      <div class="card">
+        <div class="diverge">
+          <div class="diverge-source"><div class="diverge-chip">🎙️ Same audio<small>"Mary this is garden beach"</small></div></div>
+          <div class="diverge-branches">
+            <div class="branch"><div class="branch-line"></div><div class="branch-out"><span class="branch-config">Auto-detect</span><span class="branch-text">"Mary this is Gotham Peaks"</span></div></div>
+            <div class="branch"><div class="branch-line"></div><div class="branch-out"><span class="branch-config">Forced English</span><span class="branch-text">"May be this is N academic"</span></div></div>
+            <div class="branch"><div class="branch-line"></div><div class="branch-out"><span class="branch-config">English, strict</span><span class="branch-text">"Mel because this is … pigs"</span></div></div>
+          </div>
+        </div>
+        <div class="instability-note"><strong>It's not one bad guess — it's an unstable signal.</strong> Three reasonable settings, three different sentences, none correct. There's no reliable transcript here, let alone a pronunciation score.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="section-num">2</span><span class="section-title">A transcript vs. a sound profile</span></div>
+      <div class="section-sub">Even a perfect transcript only tells you <em>what</em> was said. Our approach measures <em>how well</em> each sound was produced.</div>
+      <div class="card">
+        <div class="vs-grid">
+          <div class="vs-card poor"><div class="vs-label">⌨️ What a transcript gives you</div><div class="vs-flat">"beach" ✓</div><div class="vs-info">One word. No idea if it was pronounced well or badly. Nothing to act on.</div></div>
+          <div class="vs-card rich"><div class="vs-label">📊 What our sound profile gives you</div><div class="vs-mini-bars">
+            <div class="vs-mini"><span class="vs-mini-label">B</span><div class="vs-mini-track"><div class="vs-mini-fill" style="width:99%;background:var(--good)"></div></div></div>
+            <div class="vs-mini"><span class="vs-mini-label">EE</span><div class="vs-mini-track"><div class="vs-mini-fill" style="width:93%;background:var(--good)"></div></div></div>
+            <div class="vs-mini"><span class="vs-mini-label">CH</span><div class="vs-mini-track"><div class="vs-mini-fill" style="width:5%;background:var(--bad)"></div></div></div>
+          </div><div class="vs-info">Three sounds, three scores. The "CH" is clearly the problem — actionable.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="section-num">3</span><span class="section-title">The full sound-by-sound score</span></div>
+      <div class="section-sub">Every sound in the sentence, scored. Green is confident-correct, red is a flagged error.</div>
+      <div class="card">
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot good"></div>Correct (confident)</div>
+          <div class="leg-item"><div class="leg-dot warn"></div>Uncertain — needs trained model</div>
+          <div class="leg-item"><div class="leg-dot bad"></div>Error detected</div>
+        </div>
+        <div class="words" id="why-words"></div>
+        <div class="human-agree"><span class="ha-icon">🎯</span><div><strong>Independent agreement:</strong> human experts scored the "CH" in BEACH lowest in the whole sentence (0.8 out of 2). Our system flagged the exact same sound as its strongest error — without ever seeing the human scores.</div></div>
+        <div class="train-note"><span class="tn-icon">🔧</span><div><strong>A few sounds flagged on correctly-pronounced words</strong> (the "A" and "IH" in Mary, "N" in garden) — false alarms from a model trained on adult read-speech, not children. This is exactly what the training phase removes.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><span class="section-num">4</span><span class="section-title">What it takes to close the gap</span></div>
+      <div class="section-sub">Two kinds of investment — one you pay once, one you pay as you scale.</div>
+      <div class="cost-grid">
+        <div class="cost-card"><div class="cost-icon once">🎓</div><div class="cost-head once">One-time — Training</div><ul class="cost-list">
+          <li><strong>Fine-tune</strong> on child and learner speech so it stops false-alarming on correct sounds</li>
+          <li><strong>Calibrate</strong> scoring against human-rated examples so our numbers match expert judgment</li>
+          <li><strong>One investment</strong> — the trained model is reused for every future recording</li>
+        </ul></div>
+        <div class="cost-card"><div class="cost-icon ongoing">⚙️</div><div class="cost-head ongoing">Ongoing — Running</div><ul class="cost-list">
+          <li><strong>Needs a GPU to serve</strong> — scoring recordings in real time runs on a GPU, an ongoing cost that scales with usage</li>
+          <li><strong>But manageable</strong> — one GPU handles many learners; per-recording cost stays small and predictable</li>
+          <li><strong>No per-call third-party fees</strong> — runs on our own infrastructure, so we're not paying a vendor per request</li>
+          <li><strong>Decision point</strong> — self-host vs. cloud is a cost-vs-control choice we size once the model exists</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <footer>Prototype demonstration — built on SpeechOcean762 (research benchmark), not yet production-trained.</footer>
+  </div>
+</div>
+
+<!-- ============ PAGE: WHAT WE NEED (build) ============ -->
+<div class="page" id="page-build">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">What it takes</span>
+      <h1>What we need to build it</h1>
+      <p class="sub">The method works. Turning today's prototype into a product that's accurate for our learners takes three things — in phases.</p>
+    </header>
+
+    <p class="section-intro">We don't start from scratch or from zero data. We build on open foundations first, then improve with our own data over time.</p>
+
+    <div class="phase-track">
+      <div class="phase">
+        <div class="phase-marker"><div class="phase-dot p1">1</div><div class="phase-line"></div></div>
+        <div class="phase-body">
+          <div class="phase-tag p1">Phase 1 · Foundation (open source)</div>
+          <div class="phase-title2">Stand on what already exists</div>
+          <p>Start with open, freely-available speech models and public research datasets (the same ones this prototype uses). This gets a working, end-to-end system without collecting a single new recording — proving the pipeline before we invest in data.</p>
+          <span class="pill">Open-source models</span><span class="pill">Public benchmark data</span><span class="pill">No data collection yet</span>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-marker"><div class="phase-dot p2">2</div><div class="phase-line"></div></div>
+        <div class="phase-body">
+          <div class="phase-tag p2">Phase 2 · Adapt to our learners</div>
+          <div class="phase-title2">Train on child &amp; non-native speech</div>
+          <p>Fine-tune the model on speech that matches our actual users — children and English learners. This is what removes the false alarms you saw in the demo and makes the scores trustworthy. Uses existing child-speech datasets first; our own data strengthens it.</p>
+          <span class="pill">Fine-tuning</span><span class="pill">Child-speech datasets</span><span class="pill">Calibration to human scores</span>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-marker"><div class="phase-dot p3">3</div></div>
+        <div class="phase-body">
+          <div class="phase-tag p3">Phase 3 · Our own data advantage</div>
+          <div class="phase-title2">Gather data from real usage</div>
+          <p>As learners use the product, we (with consent) collect the exact speech our system will face — building a dataset no competitor has. This compounds over time: more usage → better model → better product → more usage.</p>
+          <span class="pill">Consented data collection</span><span class="pill">Continuous improvement</span><span class="pill">Defensible moat</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="need-grid">
+      <div class="need-card">
+        <div class="need-icon">🖥️</div>
+        <h4>Compute (GPU) — for both training and running</h4>
+        <p>GPUs are needed in two places, not one. It's important to budget for both.</p>
+        <div class="sub-point"><strong>Training:</strong> concentrated GPU runs to fine-tune and improve the model — periodic, one-time per run</div>
+        <div class="sub-point"><strong>Running (serving):</strong> a GPU is also needed to score recordings in real time — this is an <strong>ongoing</strong> cost that scales with how many learners use it</div>
+        <div class="sub-point">Both can run on rented cloud GPUs (pay per use) — no hardware purchase needed to start</div>
+        <div class="sub-point">Serving cost can be managed: one GPU handles many users, and batching keeps the per-recording cost low</div>
+      </div>
+      <div class="need-card">
+        <div class="need-icon">🗂️</div>
+        <h4>Data</h4>
+        <p>The single biggest lever on accuracy. Phased so we're never blocked waiting for it.</p>
+        <div class="sub-point"><strong>Start:</strong> free public child &amp; learner speech datasets</div>
+        <div class="sub-point"><strong>Grow:</strong> our own recordings, gathered with consent through real use</div>
+        <div class="sub-point">Child-speech data is scarce industry-wide — gathering ours is a lasting advantage</div>
+      </div>
+    </div>
+    <footer>Phased so each step delivers value before the next investment — open source first, our own data over time.</footer>
+  </div>
+</div>
+
+<!-- ============ PAGE: USE CASES ============ -->
+<div class="page" id="page-usecases">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow purple">Where this goes</span>
+      <h1>What we can use this for</h1>
+      <p class="sub">One scoring engine, many products. The flagship is our own pronunciation trainer — but the same engine plugs into the wider education ecosystem.</p>
+    </header>
+
+    <div class="uc-hero">
+      <div class="uc-hero-icon">⭐</div>
+      <div>
+        <h3>Flagship: our pronunciation training loop</h3>
+        <p>The engine powers a practice experience — hear it, say it, see exactly which sound to fix, try again. Shown below as the child sees it.</p>
+      </div>
+    </div>
+
+    <div class="phones-row">
+      <div class="step">
+        <div class="step-label"><span class="step-num2">1</span>Hear it</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="prompt-word">beach</div><div class="prompt-hint">Tap to hear it</div>
+          <button class="big-btn listen"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg></button>
+          <div class="big-btn-label">Listen</div><div class="big-btn-sub">"bee — ch"</div>
+          <div class="sound-row"><div class="chip" style="background:#eef1fc;color:#3a5bd9">B</div><div class="chip" style="background:#eef1fc;color:#3a5bd9">EE</div><div class="chip" style="background:#eef1fc;color:#3a5bd9">CH</div></div>
+          <button class="cta">I'm ready to say it</button>
+        </div></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="step">
+        <div class="step-label"><span class="step-num2">2</span>Say it</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="prompt-word">beach</div><div class="prompt-hint">Tap and say the word</div>
+          <button class="big-btn record"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></button>
+          <div class="big-btn-label" style="color:var(--bad)">Recording…</div><div class="big-btn-sub">Say "beach" out loud</div>
+          <div class="sound-row"><div class="chip" style="background:#f1f3f7;color:#9aa1b2">B</div><div class="chip" style="background:#f1f3f7;color:#9aa1b2">EE</div><div class="chip" style="background:#f1f3f7;color:#9aa1b2">CH</div></div>
+          <button class="cta">Done</button>
+        </div></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="step">
+        <div class="step-label"><span class="step-num2">3</span>See &amp; fix</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="result-emoji">👏</div><div class="result-headline">Almost!</div><div class="result-sub">2 of 3 sounds were great</div>
+          <div class="sound-row"><div class="chip">B<span class="tick">✓</span></div><div class="chip">EE<span class="tick">✓</span></div><div class="chip bad">CH<span class="tick">✗</span></div></div>
+          <div class="fix-card"><div class="fix-sound">"CH"</div><div class="fix-word">the last sound in <strong>beach</strong></div><div class="fix-tip">Push your lips out and let the air burst: <strong>"ch‑ch‑ch"</strong> like a train.</div></div>
+          <button class="cta">🔁 Try "beach" again</button><button class="cta ghost">Skip for now</button>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="api-strip">
+      <h4>And it plugs into other products via a simple interface</h4>
+      <div class="api-flow">
+        <div class="api-node">🎙️ Audio + target sentence</div>
+        <div class="api-arrow">→</div>
+        <div class="api-node">Our scoring engine</div>
+        <div class="api-arrow">→</div>
+        <div class="api-node out">📊 Per-sound scores + feedback</div>
+      </div>
+    </div>
+
+    <p class="section-intro" style="margin-top:30px;">The same engine can power pronunciation features inside the wider education ecosystem:</p>
+
+    <div class="uc-grid">
+      <div class="uc-card">
+        <div class="uc-icon">📱</div>
+        <h4>Education &amp; language apps</h4>
+        <p>Add real pronunciation scoring to any language-learning app — moving beyond multiple-choice and into actual speaking practice.</p>
+      </div>
+      <div class="uc-card">
+        <div class="uc-icon">🏫</div>
+        <h4>Learning platforms (LMS)</h4>
+        <p>Schools and course platforms can assign speaking exercises that auto-grade pronunciation, freeing teacher time and scaling feedback.</p>
+      </div>
+      <div class="uc-card">
+        <div class="uc-icon">👩‍🏫</div>
+        <h4>Tutoring platforms</h4>
+        <p>Give online tutors an objective, sound-level read on each student's pronunciation — between sessions, not just during them.</p>
+      </div>
+    </div>
+    <footer>One engine, one interface — our flagship trainer plus an embeddable feature for partners across education.</footer>
+  </div>
+</div>
+
+<!-- ============ PAGE 2: EXPERIENCE (legacy, hidden — folded into Use Cases) ============ -->
+<div class="page" id="page-experience" style="display:none !important;">
+  <div class="wrap">
+    <header>
+      <span class="eyebrow purple">What the child sees</span>
+      <h1>The practice loop</h1>
+      <p class="sub">Hear it → say it → see exactly which sound to fix → try again. The same scoring engine, turned into something a child can act on.</p>
+    </header>
+
+    <div class="phones-row">
+      <div class="step">
+        <div class="step-label"><span class="step-num2">1</span>Hear it</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="prompt-word">beach</div><div class="prompt-hint">Tap to hear it</div>
+          <button class="big-btn listen"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4z"/></svg></button>
+          <div class="big-btn-label">Listen</div><div class="big-btn-sub">"bee — ch"</div>
+          <div class="sound-row"><div class="chip" style="background:#eef1fc;color:#3a5bd9">B</div><div class="chip" style="background:#eef1fc;color:#3a5bd9">EE</div><div class="chip" style="background:#eef1fc;color:#3a5bd9">CH</div></div>
+          <button class="cta">I'm ready to say it</button>
+        </div></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="step">
+        <div class="step-label"><span class="step-num2">2</span>Say it</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="prompt-word">beach</div><div class="prompt-hint">Tap and say the word</div>
+          <button class="big-btn record"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></button>
+          <div class="big-btn-label" style="color:var(--bad)">Recording…</div><div class="big-btn-sub">Say "beach" out loud</div>
+          <div class="sound-row"><div class="chip" style="background:#f1f3f7;color:#9aa1b2">B</div><div class="chip" style="background:#f1f3f7;color:#9aa1b2">EE</div><div class="chip" style="background:#f1f3f7;color:#9aa1b2">CH</div></div>
+          <button class="cta">Done</button>
+        </div></div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="step">
+        <div class="step-label"><span class="step-num2">3</span>See &amp; fix</div>
+        <div class="phoneframe"><div class="phone-screen">
+          <div class="app-bar"><span class="app-streak">🔥 4 day streak</span><span class="app-title2">Word 3 of 8</span></div>
+          <div class="result-emoji">👏</div><div class="result-headline">Almost!</div><div class="result-sub">2 of 3 sounds were great</div>
+          <div class="sound-row"><div class="chip">B<span class="tick">✓</span></div><div class="chip">EE<span class="tick">✓</span></div><div class="chip bad">CH<span class="tick">✗</span></div></div>
+          <div class="fix-card"><div class="fix-sound">"CH"</div><div class="fix-word">the last sound in <strong>beach</strong></div><div class="fix-tip">Push your lips out and let the air burst: <strong>"ch‑ch‑ch"</strong> like a train. You said it softer, like "sh".</div></div>
+          <button class="cta">🔁 Try "beach" again</button><button class="cta ghost">Skip for now</button>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card explain">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">Why a loop, not a score</h3>
+      <div class="loop-steps">
+        <div class="loop-step"><div class="loop-step-num">1</div><h4>Hear the target</h4><p>The child hears the word and its sounds before attempting it — setting a clear goal.</p></div>
+        <div class="loop-step"><div class="loop-step-num">2</div><h4>Record an attempt</h4><p>The same engine from the other pages scores each sound the child produces, in real time.</p></div>
+        <div class="loop-step"><div class="loop-step-num">3</div><h4>Fix one sound</h4><p>Instead of a vague "try harder," the child gets one specific, actionable sound to correct.</p></div>
+        <div class="loop-step"><div class="loop-step-num">4</div><h4>Try again</h4><p>Immediate retry on the same word closes the loop. Mastery, not just measurement.</p></div>
+      </div>
+    </div>
+    <footer>Interface mockup — illustrates the product experience built on the scoring engine. Tips shown are examples.</footer>
+  </div>
+</div>
+
+<!-- ============ PAGE 3: LIVE ============ -->
+<div class="page active" id="page-live">
+  <div class="wrap wrap-narrow">
+    <header>
+      <span class="eyebrow">Live Demo</span>
+      <h1>Hear the difference. See the difference.</h1>
+      <p class="sub">Say a word correctly, then say it with one sound deliberately wrong. Watch the engine catch <em>which</em> sound changed — the core skill behind pronunciation feedback.</p>
+    </header>
+
+    <div class="ab-intro card">
+      <div class="ab-step-badge">How this works</div>
+      <p>This is an early prototype, so the exact numbers aren't calibrated yet. What it reliably does — and what matters — is <strong>detect and localize a change</strong>: when you break one sound, that sound's score drops while the others hold. That's the foundation everything else is built on.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div class="prompt-label">Practice word</div>
+      <div class="prompt-sentence" id="prompt">—</div>
+      <div class="prompt-controls"><button class="btn btn-ghost" onclick="nextPrompt()">↻ Different word</button></div>
+
+      <div class="ab-targets" id="ab-hint"></div>
+
+      <div class="ab-record-row">
+        <div class="ab-slot">
+          <div class="ab-slot-label"><span class="ab-dot good"></span>A · Say it correctly</div>
+          <button class="mic-btn idle ab-mic" id="mic-a" onclick="toggleRecord('a')"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></button>
+          <div class="ab-mic-label" id="mic-label-a">Tap to record</div>
+        </div>
+        <div class="ab-slot">
+          <div class="ab-slot-label"><span class="ab-dot bad"></span>B · Break one sound</div>
+          <button class="mic-btn idle ab-mic alt" id="mic-b" onclick="toggleRecord('b')"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></button>
+          <div class="ab-mic-label" id="mic-label-b">Tap to record</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card loading" id="loading"><div class="spinner"></div><div class="loading-text">Analyzing…</div></div>
+
+    <!-- A/B comparison results -->
+    <div class="card results" id="results">
+      <div class="res-section-label">Side-by-side · same word, the difference is the point</div>
+      <div class="ab-compare" id="ab-compare"></div>
+      <div class="ab-verdict" id="ab-verdict"></div>
+      <div class="retry-row" style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="resetAB()">🎤 Record again</button>
+        <button class="btn btn-ghost" onclick="nextPrompt(); resetAB();">↻ Different word</button>
+      </div>
+    </div>
+
+    <div class="card" id="error-card" style="display:none;"><div class="err-msg" id="error-msg"></div></div>
+    <div class="hint">Tip: leave a beat of silence before and after each word. First analysis may take a few seconds.</div>
+  </div>
+</div>
+
+<script>
+// ---------- nav ----------
+function showPage(name, el){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ---------- shared helpers ----------
+const PLAIN = {'θ':'TH','ð':'TH','ŋ':'NG','ʃ':'SH','ʒ':'ZH','ʧ':'CH','ʤ':'J','ɹ':'R','ɾ':'D','ɑ':'AH','æ':'A','ə':'UH','ɛ':'EH','ɝ':'ER','ɪ':'IH','ʊ':'OO','aʊ':'OW','aɪ':'IGH','eɪ':'AY','oʊ':'OH','ɔɪ':'OY','i':'EE','u':'OO','b':'B','d':'D','f':'F','g':'G','h':'H','k':'K','l':'L','m':'M','n':'N','p':'P','s':'S','t':'T','v':'V','w':'W','j':'Y','z':'Z'};
+function plain(s){ return PLAIN[s] || s.toUpperCase(); }
+function categorize(g){ if(g>-1.5)return'correct'; if(g<-5.0)return'error'; return'uncertain'; }
+function catColor(c){ return {correct:'var(--good)',uncertain:'var(--warn)',error:'var(--bad)'}[c]; }
+function verdict(c){ return {correct:'✓ Correct',uncertain:'~ Uncertain',error:'✗ Error'}[c]; }
+function score10(g){ return Math.max(0,Math.min(10,10+g)).toFixed(1); }
+
+function renderWordsInto(containerId, words, fromGop){
+  let html='';
+  for(const w of words){
+    let ph='';
+    for(const p of w.phonemes){
+      const cat = fromGop ? categorize(p.raw_gop) : p.category;
+      const sc  = fromGop ? score10(p.raw_gop) : p.score.toFixed(1);
+      const sym = fromGop ? plain(p.symbol) : p.symbol;
+      const pct = Math.max(3, Math.min(100, parseFloat(sc)*10)), col = catColor(cat);
+      ph += `<div class="phone ${cat}"><span class="phone-label">${sym} sound</span>
+        <div class="phone-bar"><div class="phone-bar-fill" style="background:${col}" data-w="${pct}"></div></div>
+        <span class="phone-score" style="color:${col}">${sc}</span>
+        <span class="verdict ${cat}">${verdict(cat)}</span></div>`;
+    }
+    html += `<div><div class="word-title">${w.word}</div><div class="phones">${ph}</div></div>`;
+  }
+  document.getElementById(containerId).innerHTML = html;
+  requestAnimationFrame(()=> setTimeout(()=>{
+    document.querySelectorAll('#'+containerId+' [data-w]').forEach(el => el.style.width = el.dataset.w + '%');
+  }, 150));
+}
+
+// ---------- PAGE 1 waveform + scores ----------
+const WAVE = {"samples":[0.36,0.507,0.538,0.574,0.536,0.581,0.597,0.846,0.813,0.874,0.695,0.993,0.96,0.772,0.756,0.743,0.758,0.792,0.731,0.656,0.687,0.532,0.514,0.473,0.43,0.414,0.391,0.499,0.573,0.512,0.686,0.626,0.634,0.91,0.948,0.928,0.793,0.738,0.916,0.834,0.725,0.813,0.656,0.858,0.648,0.699,0.569,0.559,0.505,0.389,0.439,0.48,0.574,0.632,0.631,0.759,0.605,0.669,0.659,0.764,0.804,0.783,0.959,0.816,0.786,0.85,0.711,0.869,0.637,0.83,0.725,0.545,0.458,0.552,0.469,0.407,0.479,0.422,0.527,0.527,0.746,0.739,0.705,0.664,0.76,0.785,0.921,0.901,0.977,0.844,0.725,0.876,0.858,0.766,0.776,0.66,0.615,0.541,0.414,0.377,0.314,0.458,0.464,0.556,0.697,0.603,0.685,0.817,0.71,0.693,0.775,0.75,0.99,0.953,0.892,0.947,0.902,0.698,0.853,0.718,0.733,0.695,0.519,0.429,0.395,0.367,0.486,0.56,0.458,0.612,0.642,0.638,0.649,0.74,0.942,0.785,0.858,0.921,0.818,0.994,0.973,0.743,0.784,0.697,0.654,0.553,0.633,0.555,0.418,0.403,0.431,0.397,0.435,0.553,0.714,0.601,0.751,0.819,0.713,0.88,0.798,0.892,0.9,0.87,0.729,0.936,0.763,0.698,0.628,0.731,0.702,0.506,0.557,0.449,0.46,0.333,0.467,0.477,0.64,0.532,0.624,0.611,0.862,0.89,0.745,0.884,0.947,0.876,0.869,0.774,0.717,0.929,0.896,0.785,0.668,0.626,0.658,0.632,0.565,0.48,0.395,0.373,0.438,0.633,0.633,0.547,0.608,0.793,0.648,0.717,0.851,0.91,0.906,0.776,0.916,0.759,0.764,0.854,0.789,0.795,0.698,0.624,0.475,0.474,0.401,0.342,0.51,0.478,0.631,0.638,0.73,0.709,0.77,0.783,0.727,0.903,0.786,0.715,0.904,0.755,0.967,0.945,0.9,0.715,0.587,0.761,0.594,0.646,0.578,0.492,0.349,0.419,0.558,0.519,0.539,0.674,0.817,0.801,0.805,0.699,0.871,0.999,0.75,0.865,0.965,0.908,0.871,0.841,0.712,0.656,0.733,0.676,0.627,0.569,0.439,0.377,0.483,0.523,0.594,0.673,0.752,0.667,0.717,0.673,0.837,0.7,0.842,0.873,0.795,0.879,0.698,0.682,0.875,0.713,0.615,0.666,0.668,0.499,0.518,0.373,0.317,0.442,0.504,0.582,0.658,0.772,0.712,0.703,0.867,0.749,0.819,0.725,0.716,1.0,0.953,0.895,0.788,0.695,0.659,0.645,0.673,0.656,0.586,0.458,0.507,0.408,0.446,0.516,0.539,0.555,0.627,0.772,0.621,0.679,0.684,0.701,0.959,0.921,0.852,0.731,0.834,0.807,0.695,0.732,0.683,0.688,0.639,0.466,0.475,0.457,0.377,0.492,0.525,0.489,0.517,0.694,0.59,0.772,0.907,0.836,0.804,0.895,0.847,0.873,0.985,0.803,0.947,0.898,0.669,0.6,0.568,0.506,0.475,0.529,0.371,0.352,0.49,0.413,0.616,0.563,0.572,0.757,0.784,0.89,0.882,0.927,0.786,0.762,0.936,0.944,0.982,0.789,0.75,0.823,0.668,0.762,0.687,0.541,0.541,0.476],"words":[{"name":"MARY","start":0.0,"end":0.25,"error":false},{"name":"THIS","start":0.25,"end":0.4375,"error":false},{"name":"IS","start":0.4375,"end":0.5625,"error":false},{"name":"GARDEN","start":0.5625,"end":0.8125,"error":false},{"name":"BEACH","start":0.8125,"end":1.0,"error":true}]};
+function drawWave(){
+  const svg = document.getElementById('wave'); if(!svg) return;
+  const W=1000,H=70,mid=H/2,n=WAVE.samples.length,bw=W/n; let bars='';
+  WAVE.samples.forEach((s,i)=>{ const x=i*bw,h=s*(H*0.46),inErr=(i/n)>=0.8125,col=inErr?'#ff8b80':'#7d88a8';
+    bars+=`<rect x="${x.toFixed(2)}" y="${(mid-h).toFixed(2)}" width="${(bw*0.7).toFixed(2)}" height="${(h*2).toFixed(2)}" rx="${(bw*0.3).toFixed(2)}" fill="${col}"/>`; });
+  svg.innerHTML=bars;
+  const lab=document.getElementById('wave-labels'); let html='';
+  WAVE.words.forEach(w=>{ const m=(w.start+w.end)/2*100; html+=`<span class="wave-label ${w.error?'err':''}" style="left:${m}%">${w.name}</span>`; });
+  const e=WAVE.words.find(w=>w.error);
+  html+=`<div class="wave-err-bracket" style="left:${e.start*100}%; width:${(e.end-e.start)*100}%;"><span class="wave-err-tag" style="left:50%">error here</span></div>`;
+  lab.innerHTML=html;
+}
+const WHY_WORDS=[
+  {word:"MARY",phonemes:[{symbol:"m",raw_gop:-1.362},{symbol:"æ",raw_gop:-5.269},{symbol:"ɹ",raw_gop:-0.001},{symbol:"ɪ",raw_gop:-4.493}]},
+  {word:"THIS",phonemes:[{symbol:"ð",raw_gop:-0.043},{symbol:"ɪ",raw_gop:-0.054},{symbol:"s",raw_gop:-0.028}]},
+  {word:"IS",phonemes:[{symbol:"ɪ",raw_gop:-0.065},{symbol:"z",raw_gop:-0.008}]},
+  {word:"GARDEN",phonemes:[{symbol:"g",raw_gop:-0.190},{symbol:"ɑ",raw_gop:-0.013},{symbol:"d",raw_gop:-2.580},{symbol:"n",raw_gop:-5.655}]},
+  {word:"BEACH",phonemes:[{symbol:"b",raw_gop:-0.059},{symbol:"i",raw_gop:-0.718},{symbol:"ʧ",raw_gop:-9.528}]},
+];
+drawWave();
+renderWordsInto('why-words', WHY_WORDS, true);
+
+// ---------- PAGE 3 live ----------
+let prompts=[], promptIdx=0, mediaRecorder=null, chunks=[], recording=false;
+let recordedBlob=null, pbAudio=null, pbPlaying=false, pbRAF=null;
+async function loadPrompts(){
+  try { const r=await fetch('/prompts'); const d=await r.json(); prompts=d.prompts; }
+  catch(e){ prompts=[{word:"BEACH",target:"CH",tip:'say "beash" — soften CH into "sh"'},{word:"THINK",target:"TH",tip:'say "tink" — harden TH into "t"'},{word:"RICE",target:"R",tip:'say "lice" — swap R for L'},{word:"VERY",target:"V",tip:'say "wery" — swap V for W'}]; }
+  promptIdx=0; showPrompt();
+}
+function curPrompt(){ const p=prompts[promptIdx]; return (typeof p==='string')?{word:p,target:'',tip:''}:p; }
+function showPrompt(){
+  const p=curPrompt();
+  const el=document.getElementById('prompt'); if(el) el.textContent=p.word;
+  const hint=document.getElementById('ab-hint');
+  if(hint) hint.innerHTML = p.target ? `For recording B, try breaking the <b>${p.target}</b> sound — e.g. ${p.tip}.` : '';
+}
+function nextPrompt(){ promptIdx=(promptIdx+1)%prompts.length; showPrompt(); }
+
+// A/B state
+let resultA=null, resultB=null, currentSlot=null;
+
+async function toggleRecord(slot){
+  if(!recording){ currentSlot=slot; await startRecording(slot); }
+  else { stopRecording(); }
+}
+async function startRecording(slot){
+  try {
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder=new MediaRecorder(stream); chunks=[];
+    mediaRecorder.ondataavailable=e=>chunks.push(e.data);
+    mediaRecorder.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); analyze(slot); };
+    mediaRecorder.start(); recording=true;
+    const mic=document.getElementById('mic-'+slot);
+    mic.className='mic-btn recording ab-mic'+(slot==='b'?' alt':'');
+    document.getElementById('mic-label-'+slot).textContent='Recording… tap to stop';
+  } catch(e){ showError('Could not access the microphone. Please allow mic permission and try again.'); }
+}
+function stopRecording(){
+  if(mediaRecorder&&recording){ mediaRecorder.stop(); recording=false; }
+}
+async function analyze(slot){
+  document.getElementById('error-card').style.display='none';
+  document.getElementById('loading').style.display='block';
+  const mic=document.getElementById('mic-'+slot);
+  mic.className='mic-btn idle ab-mic'+(slot==='b'?' alt':'');
+  document.getElementById('mic-label-'+slot).textContent='Analyzing…';
+
+  const blob=new Blob(chunks,{type:'audio/webm'}); const form=new FormData();
+  form.append('audio',blob,'rec.webm'); form.append('sentence',curPrompt().word);
+  try {
+    const r=await fetch('/analyze',{method:'POST',body:form}); const data=await r.json();
+    document.getElementById('loading').style.display='none';
+    if(data.error){ showError(data.message || ('Analysis error: '+data.error)); document.getElementById('mic-label-'+slot).textContent='Tap to record'; return; }
+    if(slot==='a'){ resultA=data; mic.classList.add('done'); document.getElementById('mic-label-'+slot).textContent='✓ Recorded'; }
+    else { resultB=data; mic.classList.add('done'); document.getElementById('mic-label-'+slot).textContent='✓ Recorded'; }
+    if(resultA && resultB) renderAB();
+    else if(slot==='a') { /* prompt to record B */ }
+  } catch(e){ document.getElementById('loading').style.display='none'; showError('Could not reach the analysis server. Is server.py running?'); document.getElementById('mic-label-'+slot).textContent='Tap to record'; }
+}
+
+function flatPhones(data){
+  // flatten words->phonemes into a single ordered list
+  const out=[];
+  for(const w of data.words) for(const p of w.phonemes) out.push(p);
+  return out;
+}
+
+function renderAB(){
+  const target=curPrompt().target;
+  const A=flatPhones(resultA), B=flatPhones(resultB);
+  const container=document.getElementById('ab-compare');
+
+  function colFor(score){ return score>=7?'var(--good)':score>=4?'var(--warn)':'var(--bad)'; }
+  function colHtml(data, cls){
+    const phs=flatPhones(data);
+    let rows='';
+    for(const p of phs){
+      const isTarget = target && p.symbol.toUpperCase()===target.toUpperCase();
+      const col=colFor(p.score), pct=Math.max(3,Math.min(100,p.score*10));
+      rows+=`<div class="ab-ph ${isTarget?'target':''}">
+        <span class="ab-ph-label">${p.symbol}</span>
+        <div class="ab-ph-bar"><div class="ab-ph-fill" style="background:${col};width:0%" data-w="${pct}"></div></div>
+        <span class="ab-ph-score" style="color:${col}">${p.score.toFixed(1)}</span></div>`;
+    }
+    const title = cls==='a'?'A · Said correctly':'B · One sound broken';
+    return `<div class="ab-col ${cls}"><div class="ab-col-title">${title}</div><div class="ab-phones">${rows}</div></div>`;
+  }
+  container.innerHTML = colHtml(resultA,'a') + colHtml(resultB,'b');
+
+  // verdict: did the target sound drop from A to B?
+  const verdict=document.getElementById('ab-verdict');
+  if(target){
+    const findT=arr=>arr.find(p=>p.symbol.toUpperCase()===target.toUpperCase());
+    const ta=findT(A), tb=findT(B);
+    if(ta && tb){
+      const drop=ta.score-tb.score;
+      if(drop>=1.5){
+        verdict.className='ab-verdict hit';
+        verdict.innerHTML=`<span class="big">✓ Caught it.</span>The <strong>${target}</strong> sound dropped from <strong>${ta.score.toFixed(1)}</strong> to <strong>${tb.score.toFixed(1)}</strong> when you broke it — while the other sounds stayed similar. That localization is the core skill.`;
+      } else {
+        verdict.className='ab-verdict miss';
+        verdict.innerHTML=`<span class="big">Hmm — not much change.</span>The <strong>${target}</strong> sound scored ${ta.score.toFixed(1)} vs ${tb.score.toFixed(1)}. Try making the broken version more clearly wrong, or check both recordings captured the full word.`;
+      }
+    } else {
+      verdict.className='ab-verdict miss';
+      verdict.innerHTML=`Compare the two columns above — look at how the <strong>${target}</strong> sound differs between your correct and broken attempts.`;
+    }
+  } else {
+    verdict.className='ab-verdict hit';
+    verdict.innerHTML='Compare the two columns above — the sound you changed should score lower in B.';
+  }
+
+  document.getElementById('results').classList.add('show');
+  requestAnimationFrame(()=> setTimeout(()=>{
+    document.querySelectorAll('#ab-compare [data-w]').forEach(el=>el.style.width=el.dataset.w+'%');
+  },150));
+}
+
+function resetAB(){
+  resultA=null; resultB=null;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('error-card').style.display='none';
+  ['a','b'].forEach(s=>{
+    const mic=document.getElementById('mic-'+s);
+    mic.className='mic-btn idle ab-mic'+(s==='b'?' alt':'');
+    document.getElementById('mic-label-'+s).textContent='Tap to record';
+  });
+}
+function showError(msg){ document.getElementById('error-msg').innerHTML='<span class="err-icon">🎤</span>'+msg; document.getElementById('error-card').style.display='block'; }
+loadPrompts();
+</script>
+</body>
+</html>
